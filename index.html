@@ -46,6 +46,22 @@ h2{color:var(--ink)}
 <div class="field"><label>Réduction minimum</label><select id="discount"><option value="10">10 %</option><option value="20" selected>20 %</option><option value="30">30 %</option><option value="40">40 %</option><option value="50">50 %</option></select></div>
 <div class="field"><label>Prix maximum (€)</label><select id="max"><option value="20">20 €</option><option value="50">50 €</option><option value="100" selected>100 €</option><option value="250">250 €</option><option value="500">500 €</option><option value="99999">Sans limite</option></select></div>
 <div class="field"><label>Tri</label><select id="sort"><option value="score">Meilleures pépites</option><option value="discount">Plus grosse réduction</option><option value="price">Prix croissant</option></select></div></div><div class="actions"><button id="apply">Appliquer les filtres</button><button class="secondary" id="notify">Activer les alertes</button></div></section>
+
+<section class="panel" id="liveSearchPanel">
+  <h2 style="font-size:17px;margin:0 0 8px">🔎 Scanner eBay — recherche réelle</h2>
+  <p class="sub" style="margin:0 0 12px">Cette première connexion interrogera l'API officielle eBay. Les annonces seront réelles dès que le petit serveur sécurisé sera configuré.</p>
+  <div class="filters">
+    <div class="field" style="grid-column:1/-1"><label>Carte ou recherche Pokémon</label><input id="liveQuery" value="Pokemon card" placeholder="Ex. Pikachu 173/165"/></div>
+    <div class="field"><label>Marketplace eBay</label><select id="liveMarketplace"><option value="EBAY_FR">France</option><option value="EBAY_US">États-Unis</option><option value="EBAY_GB">Royaume-Uni</option><option value="EBAY_DE">Allemagne</option><option value="EBAY_ES">Espagne</option><option value="EBAY_IT">Italie</option><option value="EBAY_AU">Australie</option></select></div>
+    <div class="field"><label>Nombre de résultats</label><select id="liveLimit"><option value="10">10 annonces</option><option value="25" selected>25 annonces</option><option value="50">50 annonces</option></select></div>
+    <div class="field"><label>Prix Cardmarket de référence (€)</label><input id="referencePrice" type="number" min="0" step="0.01" placeholder="Ex. 35"/></div>
+    <div class="field"><label>Réduction minimum</label><select id="liveDiscount"><option value="0">Toutes</option><option value="10">10 %</option><option value="20" selected>20 %</option><option value="30">30 %</option><option value="40">40 %</option></select></div>
+  </div>
+  <div class="field" style="margin-top:10px"><label>Adresse du scanner sécurisé (Cloudflare Worker)</label><input id="workerUrl" type="url" placeholder="https://pokemon-deal-hunter.xxx.workers.dev"/></div>
+  <div class="actions"><button id="liveSearchBtn" type="button">Lancer la recherche eBay</button><button class="secondary" id="openEbayBtn" type="button">Ouvrir eBay directement</button></div>
+  <p class="foot" id="liveStatus">En attente de configuration du serveur sécurisé. Ne saisis jamais de clé secrète eBay dans cette page.</p>
+  <div id="liveResults" class="cards" style="margin-top:12px"></div>
+</section>
 <div class="summary"><b id="count">Pépites à découvrir</b><span class="sub">✨ LES TROUVAILLES</span></div><section id="results" class="cards"></section><p class="foot">NM = Near Mint · EX = Excellent · GD = Good · PL = Played · PO = Poor. La comparaison de prix devra être faite à carte, langue et état identiques, en intégrant les frais de port.</p></main>
 <script>
 const data=[
@@ -65,5 +81,26 @@ $("themeToggle").addEventListener("click",()=>{const next=document.documentEleme
 function render(){let min=+$("discount").value,max=+$("max").value;let rows=data.filter(x=>( $("lang").value==="Toutes les langues"||x.lang===$("lang").value)&&($("condition").value==="Tous les états"||x.condition===$("condition").value)&&($("platform").value==="Toutes"||x.platform===$("platform").value)&&x.price<=max&&((x.ref-x.price)/x.ref*100)>=min);let sort=$("sort").value;rows.sort((a,b)=>sort==="price"?a.price-b.price:sort==="discount"?((b.ref-b.price)/b.ref)-((a.ref-a.price)/a.ref):b.score-a.score);$("count").textContent=rows.length+" opportunité(s) de démonstration";$("results").innerHTML=rows.length?rows.map(x=>{let d=Math.round((x.ref-x.price)/x.ref*100);return `<article class="deal"><div class="thumb">${x.icon}</div><div><h3>${x.name}</h3><div class="sub">${x.set}</div><div class="sub">${x.lang} · ${x.condition} · ${x.platform}</div><div class="foot">Référence simulée : ${x.ref} € · Score ${x.score}/100</div></div><div class="price"><strong>${x.price} €</strong><span class="discount">-${d}%</span></div></article>`}).join(""):'<div class="panel empty">Aucune annonce ne correspond à ces filtres.</div>'}
 $("apply").onclick=render;["lang","condition","platform","discount","max","sort"].forEach(id=>$(id).addEventListener("change",render));render();
 $("notify").onclick=async()=>{if(!("Notification"in window)){alert("Les notifications ne sont pas prises en charge par ce navigateur.");return}let p=await Notification.requestPermission();$("alertState").textContent=p==="granted"?"🔔 Alertes autorisées":"🔔 Alertes non autorisées";if(p==="granted")new Notification("Pokémon Deal Hunter",{body:"Les notifications sont autorisées sur cet appareil. Les alertes de vraies annonces seront disponibles après connexion des sources."})};
+
+const ebayQuery=()=>$("liveQuery").value.trim();
+$("openEbayBtn").addEventListener("click",()=>{const q=encodeURIComponent(ebayQuery()||"Pokemon trading card");const m=$("liveMarketplace").value;const domains={EBAY_FR:"www.ebay.fr",EBAY_US:"www.ebay.com",EBAY_GB:"www.ebay.co.uk",EBAY_DE:"www.ebay.de",EBAY_ES:"www.ebay.es",EBAY_IT:"www.ebay.it",EBAY_AU:"www.ebay.com.au"};window.open("https://"+domains[m]+"/sch/i.html?_nkw="+q+"&_sop=10","_blank","noopener");});
+$("liveSearchBtn").addEventListener("click",async()=>{
+ const endpoint=$("workerUrl").value.trim().replace(/\/$/,""), query=ebayQuery(), box=$("liveResults"), status=$("liveStatus");
+ if(!query){status.textContent="Entre le nom ou le numéro de la carte à rechercher.";return;}
+ if(!endpoint){status.textContent="Il manque l'adresse du serveur sécurisé. Nous allons le configurer ensemble.";return;}
+ if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(endpoint)){status.textContent="Vérifie l'adresse Cloudflare Worker (elle doit se terminer par .workers.dev).";return;}
+ status.textContent="Recherche des annonces eBay en cours…";box.innerHTML="";
+ try{
+  const u=new URL(endpoint);u.searchParams.set("q",query);u.searchParams.set("marketplace",$("liveMarketplace").value);u.searchParams.set("limit",$("liveLimit").value);
+  const res=await fetch(u.toString());const data=await res.json();if(!res.ok)throw new Error(data.error||"Erreur du serveur");
+  const ref=Number($("referencePrice").value)||0,min=Number($("liveDiscount").value)||0;
+  const items=(data.items||[]).map(x=>({...x,discount:ref>0?Math.round((ref-x.price)/ref*100):null})).filter(x=>x.discount===null||x.discount>=min).sort((a,b)=>(b.discount??-999)-(a.discount??-999));
+  if(!items.length){box.innerHTML='<div class="panel empty">Aucune annonce ne correspond à ces critères.</div>';}
+  else box.innerHTML=items.map(x=>`<article class="deal"><div class="thumb">${x.image?`<img src="${x.image}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:9px">`:"🃏"}</div><div><h3>${escapeHtml(x.title)}</h3><div class="sub">${escapeHtml(x.condition||"État non précisé")} · eBay · ${escapeHtml(x.location||"")}</div><div class="foot">${x.shipping?`Livraison : ${escapeHtml(x.shipping)}`:"Frais de port à vérifier"}</div>${x.discount!==null?`<div class="foot">Référence saisie : ${ref.toFixed(2)} €</div>`:"<div class='foot'>Ajoute un prix Cardmarket pour calculer la réduction.</div>"}</div><div class="price"><strong>${Number(x.price).toFixed(2)} ${escapeHtml(x.currency||"EUR")}</strong>${x.discount!==null?`<span class="discount">${x.discount>=0?"-":"+"}${Math.abs(x.discount)}%</span>`:""}<div class="foot"><a href="${x.url}" target="_blank" rel="noopener" style="color:var(--lime)">Voir l'annonce ↗</a></div></div></article>`).join("");
+  status.textContent=`${items.length} annonce(s) eBay reçue(s). Vérifie la langue, le numéro, la variante, l'état et les frais avant achat.`;
+ }catch(e){status.textContent="Impossible de récupérer les annonces : "+e.message;}
+});
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
