@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>Pokémon Deal Hunter</title><link rel="manifest" href="manifest.json"><style>
+:root{color-scheme:dark;--bg:#090b0d;--panel:#15191c;--panel2:#1d2326;--muted:#a2abb0;--line:#30393d;--ink:#f4f6f2;--lime:#d6ff4f;--limeink:#182000;--accent:#d6ff4f;--warning:#f7bd4b}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f6ee;--panel:#fff;--panel2:#edf2e4;--muted:#68716a;--line:#dce3d3;--ink:#202820;--lime:#b9e83b;--limeink:#1d2b00;--accent:#779d17;--warning:#a76b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Arial,sans-serif;transition:background .2s,color .2s}
+header{padding:24px 18px 20px;max-width:980px;margin:auto;background:#111719;color:#f6f8f2;border-bottom:1px solid #293236;position:relative;overflow:hidden}
+header:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-65px;top:-105px;background:#d6ff4f;opacity:.13}
+h1{font-size:27px;letter-spacing:-.8px;margin:0 0 5px;font-weight:800}
+header p{color:#b4bec0;margin:0}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 0;align-items:center}
+.pill{border:1px solid #394448;border-radius:999px;padding:8px 12px;color:#e8edeb;background:#1a2225;font-size:12px}
+.theme-toggle{margin-left:auto;border:1px solid #536044;border-radius:999px;background:#d6ff4f;color:#182000;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:none}
+.wrap{max-width:980px;margin:auto;padding:16px 14px 40px}
+.notice{background:#292719;border:1px solid #63542a;color:#f2dfa0;padding:12px;border-radius:13px;font-size:13px;margin:12px 0 16px}
+:root[data-theme="light"] .notice{background:#fff4d8;border-color:#ecd89d;color:#6b531c}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:15px;box-shadow:0 8px 24px #00000012}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+select,input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+button{border:0;border-radius:10px;background:var(--lime);color:var(--limeink);padding:11px 14px;font-weight:800;box-shadow:none}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 2px 10px}
+.cards{display:grid;gap:10px}
+.deal{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.thumb{width:64px;height:82px;border-radius:9px;background:linear-gradient(145deg,#d6ff4f,#303c21 75%);display:grid;place-items:center;font-size:27px;border:1px solid #647a32}
+.deal h3{margin:0 0 3px;font-size:15px;color:var(--ink)}
+.sub{color:var(--muted);font-size:12px}
+.price{text-align:right}
+.price strong{display:block;font-size:19px;color:var(--lime)}
+:root[data-theme="light"] .price strong{color:#4c7110}
+.discount{display:inline-block;background:#29351a;color:#dcff83;border-radius:7px;padding:3px 7px;font-size:12px;font-weight:800;margin-top:5px}
+:root[data-theme="light"] .discount{background:#e8f4cf;color:#496b0c}
+.foot{color:var(--muted);font-size:11px;margin-top:6px}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+h2{color:var(--ink)}
+@media(min-width:650px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.deal{grid-template-columns:52px 1fr auto;gap:8px;padding:9px}.thumb{width:52px;height:70px}.theme-toggle{margin-left:0}}
+</style></head><body><header><h1>Pokémon Deal Hunter</h1><p>La chasse aux cartes commence ici.</p><div class="top"><span class="pill">🌍 CHASSE INTERNATIONALE</span><span class="pill">eBay ✦ Vinted ✦ Leboncoin</span><span class="pill" id="alertState">🔔 ALERTES EN PAUSE</span><button class="theme-toggle" id="themeToggle" type="button">☀️ Mode clair</button></div></header>
+<main class="wrap"><div class="notice"><b>Version prototype :</b> les annonces affichées ci-dessous sont fictives et servent à tester les filtres et le classement. Aucun flux eBay, Vinted ou Leboncoin n'est encore connecté ; aucun achat ni prix réel n'est vérifié.</div>
+<section class="panel"><h2 style="font-size:17px;margin:0 0 12px">Filtres de recherche</h2><div class="filters">
+<div class="field"><label>Langue de la carte</label><select id="lang"><option>Toutes les langues</option><option>Français</option><option>Anglais</option><option>Japonais</option><option>Allemand</option><option>Espagnol</option><option>Italien</option><option>Coréen</option><option>Chinois</option></select></div>
+<div class="field"><label>État</label><select id="condition"><option>Tous les états</option><option>NM</option><option>EX</option><option>GD</option><option>PL</option><option>PO</option></select></div>
+<div class="field"><label>Plateforme</label><select id="platform"><option>Toutes</option><option>eBay</option><option>Vinted</option><option>Leboncoin</option></select></div>
+<div class="field"><label>Réduction minimum</label><select id="discount"><option value="10">10 %</option><option value="20" selected>20 %</option><option value="30">30 %</option><option value="40">40 %</option><option value="50">50 %</option></select></div>
+<div class="field"><label>Prix maximum (€)</label><select id="max"><option value="20">20 €</option><option value="50">50 €</option><option value="100" selected>100 €</option><option value="250">250 €</option><option value="500">500 €</option><option value="99999">Sans limite</option></select></div>
+<div class="field"><label>Tri</label><select id="sort"><option value="score">Meilleures pépites</option><option value="discount">Plus grosse réduction</option><option value="price">Prix croissant</option></select></div></div><div class="actions"><button id="apply">Appliquer les filtres</button><button class="secondary" id="notify">Activer les alertes</button></div></section>
+<div class="summary"><b id="count">Pépites à découvrir</b><span class="sub">✨ LES TROUVAILLES</span></div><section id="results" class="cards"></section><p class="foot">NM = Near Mint · EX = Excellent · GD = Good · PL = Played · PO = Poor. La comparaison de prix devra être faite à carte, langue et état identiques, en intégrant les frais de port.</p></main>
+<script>
+const data=[
+{name:"Pikachu illustration spéciale",set:"Exemple · Écarlate et Violet",lang:"Français",condition:"NM",platform:"eBay",price:18,ref:30,score:94,icon:"⚡"},
+{name:"Dracaufeu ex",set:"Exemple · 151",lang:"Français",condition:"NM",platform:"Vinted",price:42,ref:60,score:91,icon:"🔥"},
+{name:"Gengar VMAX",set:"Exemple · Fusion Strike",lang:"Anglais",condition:"EX",platform:"eBay",price:58,ref:75,score:82,icon:"👻"},
+{name:"Mew ex SAR",set:"Exemple · Japonais",lang:"Japonais",condition:"NM",platform:"Leboncoin",price:35,ref:48,score:80,icon:"✨"},
+{name:"Rayquaza V",set:"Exemple · Évolution Céleste",lang:"Anglais",condition:"PL",platform:"Vinted",price:24,ref:40,score:76,icon:"🐉"},
+{name:"Mentali VMAX",set:"Exemple · Évolution Céleste",lang:"Français",condition:"GD",platform:"Leboncoin",price:49,ref:65,score:70,icon:"🌙"}
+];
+const $=id=>document.getElementById(id);
+const savedTheme=localStorage.getItem("pdh-theme")||"dark";
+document.documentElement.dataset.theme=savedTheme;
+function updateThemeButton(){ $("themeToggle").textContent=document.documentElement.dataset.theme==="dark"?"☀️ Mode clair":"🌙 Mode sombre"; }
+updateThemeButton();
+$("themeToggle").addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;localStorage.setItem("pdh-theme",next);updateThemeButton();});
+function render(){let min=+$("discount").value,max=+$("max").value;let rows=data.filter(x=>( $("lang").value==="Toutes les langues"||x.lang===$("lang").value)&&($("condition").value==="Tous les états"||x.condition===$("condition").value)&&($("platform").value==="Toutes"||x.platform===$("platform").value)&&x.price<=max&&((x.ref-x.price)/x.ref*100)>=min);let sort=$("sort").value;rows.sort((a,b)=>sort==="price"?a.price-b.price:sort==="discount"?((b.ref-b.price)/b.ref)-((a.ref-a.price)/a.ref):b.score-a.score);$("count").textContent=rows.length+" opportunité(s) de démonstration";$("results").innerHTML=rows.length?rows.map(x=>{let d=Math.round((x.ref-x.price)/x.ref*100);return `<article class="deal"><div class="thumb">${x.icon}</div><div><h3>${x.name}</h3><div class="sub">${x.set}</div><div class="sub">${x.lang} · ${x.condition} · ${x.platform}</div><div class="foot">Référence simulée : ${x.ref} € · Score ${x.score}/100</div></div><div class="price"><strong>${x.price} €</strong><span class="discount">-${d}%</span></div></article>`}).join(""):'<div class="panel empty">Aucune annonce ne correspond à ces filtres.</div>'}
+$("apply").onclick=render;["lang","condition","platform","discount","max","sort"].forEach(id=>$(id).addEventListener("change",render));render();
+$("notify").onclick=async()=>{if(!("Notification"in window)){alert("Les notifications ne sont pas prises en charge par ce navigateur.");return}let p=await Notification.requestPermission();$("alertState").textContent=p==="granted"?"🔔 Alertes autorisées":"🔔 Alertes non autorisées";if(p==="granted")new Notification("Pokémon Deal Hunter",{body:"Les notifications sont autorisées sur cet appareil. Les alertes de vraies annonces seront disponibles après connexion des sources."})};
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
